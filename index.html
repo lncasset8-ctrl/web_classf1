@@ -2994,6 +2994,32 @@ function openEditBook(id){
   $('#editBookId').value=it.id;$('#editBookTitle').value=it.title;$('#editBookNumber').value=it.number;$('#editBookCategory').value=it.category;$('#editBookChapters').value=it.chapters.join(', ');
   fillEditBookFields(it);
   $('#editBookModal').classList.add('active');
+async function handleAddActivitySubmit(e) {
+  e.preventDefault();
+  const title = document.getElementById('actTitle').value.trim();
+  const category = document.getElementById('actCategory').value.trim();
+  const eventDate = document.getElementById('actDate').value || null;
+  const description = document.getElementById('actDesc').value.trim();
+  const fileInput = document.getElementById('actImage');
+  const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+  let imageUrl = '';
+  if (file) {
+    imageUrl = await window.XIF1_DB.uploadActivityImage(file);
+  }
+
+  const created = await window.XIF1_DB.createActivity({
+    title,
+    category,
+    event_date: eventDate,
+    description,
+    image_url: imageUrl
+  });
+
+  // Render ulang daftar jurnal dari DB agar semua perangkat sinkron
+  const rows = await window.XIF1_DB.listActivities();
+  renderActivities(rows);
+  return created;
 }
 function saveEditBook(e){
   e.preventDefault();if(currentRole!=='Admin')return;
